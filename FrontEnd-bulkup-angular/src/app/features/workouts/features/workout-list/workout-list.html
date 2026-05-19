@@ -1,0 +1,25 @@
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h2 class="text-3xl font-bold text-gray-800">Mis Rutinas</h2>
+    <p class="text-gray-500 text-sm">Gestiona tus planes de entrenamiento</p>
+  </div>
+
+  <a routerLink="nuevo" class="flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all">
+    <i class="ti ti-plus text-lg"></i>
+    Nueva Rutina
+  </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  @for (rutina of rutinas(); track rutina.id) {
+  <app-ui-card [routerLink]="['/entrenamiento', rutina.id]" class="cursor-pointer hover:shadow-md transition-shadow" [titulo]="rutina.titulo" [subtitulo]="rutina.descripcion" icono="ti ti-barbell">
+    <div class="flex justify-end mt-4">
+      <button class="text-blue-600 font-bold text-sm hover:underline">Ver detalles</button>
+    </div>
+  </app-ui-card>
+  } @empty {
+  <div class="col-span-full py-20 text-center bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+    <p class="text-gray-400">Aún no tienes rutinas guardadas.</p>
+  </div>
+  }
+</div>

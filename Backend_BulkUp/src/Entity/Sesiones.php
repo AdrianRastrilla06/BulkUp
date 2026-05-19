@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Entity;
+
+use ApiPlatform\Metadata\ApiResource;//conectar con api
+use App\Repository\SesionesRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: SesionesRepository::class)]
+#[ApiResource]
+class Sesiones
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\Column]
+    private ?\DateTime $fecha = null;
+
+    #[ORM\Column]
+    private ?float $pesoCorporalMomento = null;
+
+    #[ORM\ManyToOne(inversedBy: 'sesiones')]
+    private ?Usuarios $idUsuario = null;
+
+    #[ORM\ManyToOne(inversedBy: 'sesiones')]
+    private ?Rutinas $idRutina = null;
+
+    /**
+     * @var Collection<int, ResultadosEjercicio>
+     */
+    #[ORM\OneToMany(targetEntity: ResultadosEjercicio::class, mappedBy: 'idSesion')]
+    private Collection $resultadosEjercicios;
+
+    public function __construct()
+    {
+        $this->resultadosEjercicios = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getFecha(): ?\DateTime
+    {
+        return $this->fecha;
+    }
+
+    public function setFecha(\DateTime $fecha): static
+    {
+        $this->fecha = $fecha;
+
+        return $this;
+    }
+
+    public function getPesoCorporalMomento(): ?float
+    {
+        return $this->pesoCorporalMomento;
+    }
+
+    public function setPesoCorporalMomento(float $pesoCorporalMomento): static
+    {
+        $this->pesoCorporalMomento = $pesoCorporalMomento;
+
+        return $this;
+    }
+
+    public function getIdUsuario(): ?Usuarios
+    {
+        return $this->idUsuario;
+    }
+
+    public function setIdUsuario(?Usuarios $idUsuario): static
+    {
+        $this->idUsuario = $idUsuario;
+
+        return $this;
+    }
+
+    public function getIdRutina(): ?Rutinas
+    {
+        return $this->idRutina;
+    }
+
+    public function setIdRutina(?Rutinas $idRutina): static
+    {
+        $this->idRutina = $idRutina;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ResultadosEjercicio>
+     */
+    public function getResultadosEjercicios(): Collection
+    {
+        return $this->resultadosEjercicios;
+    }
+
+    public function addResultadosEjercicio(ResultadosEjercicio $resultadosEjercicio): static
+    {
+        if (!$this->resultadosEjercicios->contains($resultadosEjercicio)) {
+            $this->resultadosEjercicios->add($resultadosEjercicio);
+            $resultadosEjercicio->setIdSesion($this);
+        }
+
+        return $this;
+    }
+
+    public function removeResultadosEjercicio(ResultadosEjercicio $resultadosEjercicio): static
+    {
+        if ($this->resultadosEjercicios->removeElement($resultadosEjercicio)) {
+            // set the owning side to null (unless already changed)
+            if ($resultadosEjercicio->getIdSesion() === $this) {
+                $resultadosEjercicio->setIdSesion(null);
+            }
+        }
+
+        return $this;
+    }
+}

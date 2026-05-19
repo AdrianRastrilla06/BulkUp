@@ -1,0 +1,30 @@
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center items-center px-4">
+
+  <div class="max-w-3xl text-center space-y-8 animate-fade-in">
+
+    <div class="inline-block p-4 bg-blue-100 rounded-full mb-4">
+      <i class="ti ti-barbell text-5xl text-blue-600"></i>
+    </div>
+
+    <h1 class="text-5xl md:text-6xl font-black text-gray-900 tracking-tight">
+      Bienvenido a <span class="text-blue-600">BulkUp</span>
+    </h1>
+
+    <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
+      Tu compañero definitivo para registrar rutinas, superar tus marcas y alcanzar tu mejor versión.
+      Únete a la comunidad y empieza a entrenar de verdad.
+    </p>
+
+    <div class="flex flex-col sm:flex-row gap-4 justify-center pt-8">
+      <a routerLink="/login" [queryParams]="{ mode: 'register' }" class="px-8 py-4 bg-blue-600 text-white font-bold rounded-2xl shadow-xl shadow-blue-200 hover:bg-blue-700 hover:-translate-y-1 transition-all text-lg">
+        Empezar gratis
+      </a>
+
+      <a routerLink="/login" class="px-8 py-4 bg-white text-gray-800 font-bold rounded-2xl shadow-sm border-2 border-gray-100 hover:border-blue-100 hover:bg-blue-50 transition-all text-lg">
+        Ya tengo cuenta
+      </a>
+    </div>
+
+  </div>
+
+</div>

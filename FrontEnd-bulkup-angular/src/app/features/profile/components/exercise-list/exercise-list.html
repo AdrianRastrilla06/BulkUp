@@ -1,0 +1,26 @@
+<div class="flex items-center gap-4 mb-8">
+  <a routerLink="/perfil" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600">
+    <i class="ti ti-arrow-left text-2xl"></i>
+  </a>
+  <h2 class="text-2xl font-bold text-gray-800">Biblioteca</h2>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+  @for (ej of ejercicios(); track ej.id) {
+    <app-ui-card [titulo]="ej.nombre" [subtitulo]="ej.musculoPrincipal" icono="ti ti-stretching">
+      <p class="text-sm text-gray-500 mb-4">{{ ej.descripcion }}</p>
+
+      <div class="flex gap-2 border-t pt-4">
+        <a [routerLink]="['/perfil/editar', ej.id]"
+           class="flex-1 py-2 bg-blue-50 text-blue-600 text-center text-sm font-bold rounded-lg hover:bg-blue-100 transition-colors">
+           Editar
+        </a>
+
+        <button (click)="borrarEjercicio(ej.id)"
+                class="flex-1 py-2 bg-red-50 text-red-600 text-sm font-bold rounded-lg hover:bg-red-100 transition-colors">
+           Borrar
+        </button>
+      </div>
+    </app-ui-card>
+  }
+</div>

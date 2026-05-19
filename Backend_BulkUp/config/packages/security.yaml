@@ -1,0 +1,48 @@
+security:
+    #contraseñas
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    #buscamos a los usuarios
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\Usuarios #clase Usuarios.php
+                property: email            #email para el login
+
+    firewalls:
+        api:
+            pattern: ^/api
+            stateless: true
+            jwt: false #tokens desactivados
+
+
+        #Configuración del LOGIN
+        login:
+            pattern: ^/api/login
+            stateless: true
+            json_login:
+                check_path: /api/login_check #URL que escuchará el login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+    # Control de acceso: el orden aquí es clave
+    access_control:
+    - { path: ^/api, roles: PUBLIC_ACCESS }
+        # Permite el acceso a la documentación y swagger sin pedir token
+        #- { path: ^/api$, roles: PUBLIC_ACCESS }
+        #- { path: ^/api/docs, roles: PUBLIC_ACCESS }
+
+        # Configuración del login: público para poder entrar
+        #- { path: ^/api/login, roles: PUBLIC_ACCESS }
+
+        # Registro de usuarios: se permite el método POST de forma pública
+        # para que nuevos usuarios puedan crear su cuenta
+        #- { path: ^/api/usuarios, methods: [POST], roles: PUBLIC_ACCESS }
+
+        # Si existe una ruta específica de registro, se deja abierta también
+        #- { path: ^/api/registro, roles: PUBLIC_ACCESS }
+
+        # Restricción total: cualquier otra ruta que empiece por /api
+        # obliga a estar autenticado con un token válido
+        #- { path: ^/api, roles: IS_AUTHENTICATED_FULLY }

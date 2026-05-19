@@ -1,0 +1,9 @@
+@if (currentUser()) {  <app-aside></app-aside>
+  <main class="ml-[16rem] min-h-screen bg-gray-50">
+    <router-outlet></router-outlet>
+  </main>
+} @else {
+  <main class="min-h-screen w-full bg-white">
+    <router-outlet></router-outlet>
+  </main>
+}

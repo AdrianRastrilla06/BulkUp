@@ -1,0 +1,61 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
+  <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-3xl shadow-xl border border-gray-100">
+
+    <div class="text-center">
+      <h2 class="text-3xl font-black text-gray-900">
+        {{ mode() === 'login' ? 'Bienvenido de nuevo' : 'Crea tu cuenta' }}
+      </h2>
+      <p class="mt-2 text-sm text-gray-600">
+        {{ mode() === 'login' ? 'Introduce tus credenciales para entrenar' : 'Únete a BulkUp y empieza hoy mismo' }}
+      </p>
+    </div>
+
+    <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="mt-8 space-y-6">
+
+      @if (mode() === 'register') {
+        <div class="animate-fade-in">
+          <label class="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de usuario</label>
+          <input formControlName="nombreUsuario" type="text" placeholder="Tu apodo"
+                 class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+      }
+
+      <div>
+        <label class="text-xs font-bold text-gray-500 uppercase ml-1">Email</label>
+        <input formControlName="email" type="email" placeholder="ejemplo@correo.com"
+               class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-gray-500 uppercase ml-1">Contraseña</label>
+        <input formControlName="password" type="password" placeholder="••••••••"
+               class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+      </div>
+
+      @if (errorMessage()) {
+        <p class="text-red-500 text-sm font-bold text-center bg-red-50 p-3 rounded-xl">
+          {{ errorMessage() }}
+        </p>
+      }
+
+      <button type="submit" [disabled]="authForm.invalid || loading()"
+              class="group relative w-full flex justify-center py-4 px-4 border border-transparent font-bold rounded-2xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none transition-all disabled:bg-gray-200">
+        <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+          <i class="ti" [class]="loading() ? 'ti-loader-2 animate-spin' : 'ti-lock'"></i>
+        </span>
+        {{ mode() === 'login' ? 'Entrar' : 'Registrarme' }}
+      </button>
+
+      <div class="text-center pt-4">
+        <button type="button" (click)="toggleMode(mode() === 'login' ? 'register' : 'login')"
+                class="text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors">
+          {{ mode() === 'login' ? '¿No tienes cuenta? Regístrate aquí' : '¿Ya tienes cuenta? Inicia sesión' }}
+        </button>
+      </div>
+
+      <div class="text-center">
+        <a routerLink="/bienvenida" class="text-xs text-gray-400 hover:underline">Volver a la página principal</a>
+      </div>
+    </form>
+  </div>
+</div>

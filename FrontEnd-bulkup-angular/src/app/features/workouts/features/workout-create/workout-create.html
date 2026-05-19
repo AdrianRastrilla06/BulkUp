@@ -1,0 +1,78 @@
+<div class="max-w-5xl mx-auto animate-fade-in pb-24 px-4">
+
+  @if (pasoActual() === 1) {
+  <div class="max-w-2xl mx-auto">
+    <div class="flex items-center gap-4 mb-8">
+      <a routerLink="/entrenamiento" class="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
+        <i class="ti ti-arrow-left text-2xl"></i>
+      </a>
+      <h2 class="text-3xl font-bold text-gray-800">Nueva Rutina</h2>
+    </div>
+
+    <form [formGroup]="workoutForm" class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 space-y-6">
+      <div class="space-y-2">
+        <label class="block text-sm font-black text-gray-700 uppercase tracking-wider">Nombre de la rutina</label>
+        <input type="text" formControlName="titulo" class="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all text-xl font-bold text-gray-800" placeholder="Ej: Push Day A">
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-sm font-black text-gray-700 uppercase tracking-wider">Descripción (Opcional)</label>
+        <textarea formControlName="descripcion" rows="3" class="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl outline-none transition-all text-gray-600" placeholder="Enfoque en pecho y tríceps..."></textarea>
+      </div>
+
+      <button type="button" (click)="irAPaso2()" [disabled]="workoutForm.invalid" class="w-full py-5 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-200 transition-all disabled:bg-gray-200 disabled:shadow-none">
+        Siguiente: Seleccionar Ejercicios
+      </button>
+    </form>
+  </div>
+  }
+
+  @else {
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <button (click)="pasoActual.set(1)" class="p-2 hover:bg-gray-100 rounded-full text-gray-600 transition-colors">
+        <i class="ti ti-arrow-left text-2xl"></i>
+      </button>
+      <div>
+        <h2 class="text-2xl font-black text-gray-800">Seleccionar Ejercicios</h2>
+        <p class="text-sm text-blue-600 font-bold uppercase tracking-tighter">{{ workoutForm.value.titulo }}</p>
+      </div>
+    </div>
+    <div class="bg-blue-600 text-white px-6 py-2 rounded-full text-sm font-black shadow-lg shadow-blue-200">
+      {{ idsSeleccionados().length }} SELECCIONADOS
+    </div>
+  </div>
+
+  <div class="sticky top-4 z-20 mb-8">
+    <div class="flex items-center gap-3 bg-white p-4 rounded-3xl shadow-xl border-2 border-blue-50">
+      <i class="ti ti-search text-blue-400 text-2xl"></i>
+      <input type="text" (input)="filtroNombre.set($any($event.target).value)" placeholder="Buscar ejercicio por nombre..." class="w-full outline-none text-gray-700 font-medium bg-transparent">
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    @for (ej of ejerciciosFiltrados(); track ej.id) {
+    <div (click)="toggleEjercicio(ej.id)" class="relative cursor-pointer transition-all duration-300 transform" [ngClass]="{
+               'scale-105 z-10': idsSeleccionados().includes(ej.id),
+               'opacity-40 grayscale-[0.8]': idsSeleccionados().length > 0 && !idsSeleccionados().includes(ej.id)
+             }">
+
+      @if (idsSeleccionados().includes(ej.id)) {
+      <div class="absolute -top-3 -right-3 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-black border-4 border-white shadow-xl z-20 animate-pop">
+        {{ idsSeleccionados().indexOf(ej.id) + 1 }}
+      </div>
+      }
+
+      <app-ui-card [titulo]="ej.nombre" [subtitulo]="ej.musculoPrincipal" [icono]="idsSeleccionados().includes(ej.id) ? 'ti ti-circle-check-filled' : 'ti ti-plus'" [ngClass]="{'ring-4 ring-blue-500 border-transparent bg-blue-50': idsSeleccionados().includes(ej.id)}">
+      </app-ui-card>
+    </div>
+    }
+  </div>
+
+  <div class="fixed bottom-8 left-0 right-0 flex justify-center z-30 px-4">
+    <button (click)="finalizarGuardado()" [disabled]="idsSeleccionados().length === 0" class="w-full max-w-md py-5 bg-blue-600 text-white font-black rounded-3xl shadow-2xl hover:bg-blue-700 transition-all disabled:bg-gray-300 disabled:shadow-none uppercase tracking-widest">
+      Finalizar y Crear Rutina
+    </button>
+  </div>
+  }
+</div>
