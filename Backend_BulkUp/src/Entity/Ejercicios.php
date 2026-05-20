@@ -34,6 +34,7 @@ class Ejercicios
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['rutina:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 200)]

@@ -5,11 +5,12 @@ import { WorkoutService } from '../../services/workout.service';
 import { ExerciseService } from '../../../profile/services/exercise.service';
 import { UiCard } from '../../../../shared/components/ui-card/ui-card';
 import { catchError, forkJoin, of } from 'rxjs';
+import { UiConfirmModal } from '../../../../shared/components/ui-confirm-modal/ui-confirm-modal';
 
 @Component({
   selector: 'app-workout-detail',
-  standalone: true, // <-- ESTO ES LO QUE ESTABA FALTANDO Y PROVOCABA EL ERROR JIT
-  imports: [CommonModule, RouterLink, UiCard],
+  standalone: true,
+  imports: [CommonModule, RouterLink, UiCard, UiConfirmModal],
   templateUrl: './workout-detail.html',
   styleUrl: './workout-detail.css'
 })
@@ -33,6 +34,16 @@ export class WorkoutDetail implements OnInit {
       const nombreSeguro = ej.nombre || '';
       return nombreSeguro.toLowerCase().includes(busqueda);
     });
+  });
+
+  // --- SEÑALES PARA EL MODAL DE CONFIRMACIÓN ---
+  showModal = signal(false);
+  modalConfig = signal({
+    title: '',
+    message: '',
+    type: 'info' as 'info' | 'danger' | 'success',
+    icon: '',
+    action: () => {}
   });
 
   ngOnInit(): void {
@@ -162,23 +173,58 @@ export class WorkoutDetail implements OnInit {
       this.cargarRutina(this.rutina().id.toString());
     });
   }
+// ==========================================
+  // LÓGICA DEL MODAL Y BORRADOS
+  // ==========================================
 
-  // --- NUEVA FUNCIÓN: ELIMINAR RUTINA COMPLETA ---
-  eliminarRutina(): void {
-    if (confirm('¿Estás seguro de que quieres eliminar esta rutina? Esta acción no se puede deshacer.')) {
-      this.loading.set(true);
+  alConfirmarModal(): void {
+    this.showModal.set(false);
+    this.modalConfig().action(); // Ejecuta la función de borrado
+  }
 
-      this.workoutService.delete(this.rutina().id).subscribe({
-        next: () => {
-          // Si va bien, volvemos a la pantalla principal de entrenamientos
-          this.router.navigate(['/entrenamiento']);
-        },
-        error: (err) => {
-          console.error('Error al eliminar la rutina', err);
-          this.loading.set(false);
-          alert('Hubo un error al eliminar la rutina.');
-        }
-      });
-    }
+  pedirConfirmacionEjercicio(relacionId: number): void {
+    this.modalConfig.set({
+      title: '¿Quitar Ejercicio?',
+      message: 'El ejercicio desaparecerá de esta rutina. Puedes volver a añadirlo más tarde.',
+      type: 'danger',
+      icon: 'ti ti-trash',
+      action: () => this.eliminarEjercicioReal(relacionId)
+    });
+    this.showModal.set(true);
+  }
+
+  eliminarEjercicioReal(relacionId: number): void {
+    this.workoutService.deleteRelation(relacionId).subscribe({
+      next: () => {
+        const rutinaActual = this.rutina();
+        rutinaActual.rutinaEjercicios = rutinaActual.rutinaEjercicios.filter((r: any) => r.id !== relacionId);
+        this.rutina.set({ ...rutinaActual });
+      },
+      error: (err) => console.error('Error al eliminar', err)
+    });
+  }
+
+  pedirConfirmacionRutina(): void {
+    this.modalConfig.set({
+      title: '¿Eliminar Rutina?',
+      message: 'Esta acción no se puede deshacer y borrará todo el historial de ejercicios asociado a ella.',
+      type: 'danger',
+      icon: 'ti ti-trash',
+      action: () => this.eliminarRutinaReal()
+    });
+    this.showModal.set(true);
+  }
+
+  eliminarRutinaReal(): void {
+    this.loading.set(true);
+    this.workoutService.delete(this.rutina().id).subscribe({
+      next: () => {
+        this.router.navigate(['/entrenamiento']);
+      },
+      error: (err) => {
+        console.error('Error al eliminar la rutina', err);
+        this.loading.set(false);
+      }
+    });
   }
 }

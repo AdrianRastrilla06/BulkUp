@@ -12,6 +12,8 @@ export class WorkoutService {
 
     private apiUrl = 'http://127.0.0.1:8000/api/rutinas';
     private relationUrl = 'http://127.0.0.1:8000/api/rutina_ejercicios';
+    private sessionUrl = 'http://127.0.0.1:8000/api/sesiones';
+    private resultsUrl = 'http://127.0.0.1:8000/api/resultados_ejercicios';
 
     /**
      * @description Recupera el listado completo de rutinas desde la base de datos.
@@ -72,5 +74,18 @@ export class WorkoutService {
      */
     delete(id: number | string): Observable<any> {
         return this.http.delete(`${this.apiUrl}/${id}`);
+    }
+    /**
+         * @description Crea una nueva sesión de entrenamiento.
+         */
+    createSession(payload: any): Observable<any> {
+        return this.http.post<any>(this.sessionUrl, payload);
+    }
+
+    /**
+     * @description Guarda el resultado de una serie completada.
+     */
+    createExerciseResult(payload: any): Observable<any> {
+        return this.http.post<any>(this.resultsUrl, payload);
     }
 }
