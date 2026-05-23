@@ -9,31 +9,39 @@ import { AuthService } from '../services/auth.service';
  */
 @Component({
   selector: 'app-auth',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './auth.html',
   styleUrl: './auth.css',
 })
-
-export class Auth implements OnInit{
-
+export class Auth implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
-  /** @description Define si mostramos el formulario de 'login' o 'register'. */
   mode = signal<'login' | 'register'>('login');
   loading = signal(false);
   errorMessage = signal('');
+  showSuccess = signal(false);
 
   authForm: FormGroup = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(4)]],
-    nombreUsuario: [''] // Solo requerido en registro
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    nombreUsuario: ['']
   });
 
+  getError(field: string): string {
+    const control = this.authForm.get(field);
+    if (control?.touched && control.errors) {
+      if (control.errors['required']) return 'Este campo es obligatorio';
+      if (control.errors['email']) return 'Formato de email inválido';
+      if (control.errors['minlength']) return 'Mínimo 6 caracteres';
+    }
+    return '';
+  }
+
   ngOnInit(): void {
-    // Lee los parametros de la url para abrir registro o no
     this.route.queryParams.subscribe(params => {
       if (params['mode'] === 'register') {
         this.toggleMode('register');
@@ -41,12 +49,11 @@ export class Auth implements OnInit{
     });
   }
 
-  /**
-   * @description Cambia entre el modo Login y Registro y ajusta las validaciones.
-   */
   toggleMode(newMode: 'login' | 'register'): void {
     this.mode.set(newMode);
     this.errorMessage.set('');
+    this.showSuccess.set(false);
+    this.authForm.reset();
 
     const nombreControl = this.authForm.get('nombreUsuario');
     if (newMode === 'register') {
@@ -57,33 +64,46 @@ export class Auth implements OnInit{
     nombreControl?.updateValueAndValidity();
   }
 
-  /**
-   * @description Procesa el envío del formulario según el modo activo.
-   */
   onSubmit(): void {
     if (this.authForm.invalid) return;
 
     this.loading.set(true);
+    this.errorMessage.set('');
     const { email, password, nombreUsuario } = this.authForm.value;
 
     if (this.mode() === 'login') {
       this.authService.login(email, password).subscribe({
-        next: () => this.router.navigate(['/inicio']),
-        error: () => {
-          this.errorMessage.set('Credenciales incorrectas');
+        next: () => {
           this.loading.set(false);
+          this.router.navigate(['/inicio']);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.errorMessage.set(err.error?.error || 'Credenciales incorrectas');
         }
       });
+
     } else {
-      this.authService.register({ email, password, nombreUsuario }).subscribe({
+      const nuevoUsuario = {
+        email,
+        password,
+        nombreUsuario,
+        esAdmin: 0,
+        fechaRegistro: new Date().toISOString()
+      };
+
+      this.authService.register(nuevoUsuario).subscribe({
         next: () => {
-          alert('¡Cuenta creada! Ahora inicia sesión.');
-          this.toggleMode('login');
           this.loading.set(false);
+          this.showSuccess.set(true);
+          setTimeout(() => {
+            this.showSuccess.set(false);
+            this.toggleMode('login');
+          }, 2000);
         },
         error: () => {
-          this.errorMessage.set('Error al registrar. El email podría estar en uso.');
           this.loading.set(false);
+          this.errorMessage.set('Error al crear la cuenta.');
         }
       });
     }

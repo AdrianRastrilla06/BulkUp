@@ -29,6 +29,9 @@ class Sesiones
     #[ORM\ManyToOne(inversedBy: 'sesiones')]
     private ?Rutinas $idRutina = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $tiempo = null;
+
     /**
      * @var Collection<int, ResultadosEjercicio>
      */
@@ -89,6 +92,18 @@ class Sesiones
     public function setIdRutina(?Rutinas $idRutina): static
     {
         $this->idRutina = $idRutina;
+
+        return $this;
+    }
+
+    public function getTiempo(): ?int
+    {
+        return $this->tiempo;
+    }
+
+    public function setTiempo(?int $tiempo): static
+    {
+        $this->tiempo = $tiempo;
 
         return $this;
     }

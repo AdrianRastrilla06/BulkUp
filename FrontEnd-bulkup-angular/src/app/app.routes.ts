@@ -13,6 +13,7 @@ import { Landing } from './features/landing/landing';
 import { Auth } from './core/auth/auth';
 import { WorkoutDetail } from './features/workouts/features/workout-detail/workout-detail';
 import { WorkoutActive } from './features/workouts/features/workout-active/workout-active';
+import { UserList } from './features/profile/components/user-list/user-list';
 
 export const routes: Routes = [
     //landing page
@@ -68,6 +69,10 @@ export const routes: Routes = [
             {
                 path: 'ejercicios', //ruta a los ejercicios
                 component: ExerciseList
+            },
+            {
+                path: 'usuarios', //ruta a la lista de usuarios
+                component: UserList
             },
             {
                 path: 'nuevo', //ruta al formulario de crear nuevo ejercicio

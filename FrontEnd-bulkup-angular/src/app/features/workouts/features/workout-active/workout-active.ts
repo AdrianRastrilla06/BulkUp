@@ -5,12 +5,10 @@ import { FormsModule } from '@angular/forms';
 import { WorkoutService } from '../../services/workout.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { UiConfirmModal } from '../../../../shared/components/ui-confirm-modal/ui-confirm-modal';
-import { UiCard } from "../../../../shared/components/ui-card/ui-card"; // <--- Importamos el modal
-
 @Component({
   selector: 'app-workout-active',
   standalone: true,
-  imports: [CommonModule, FormsModule, UiConfirmModal, UiCard], // <--- Añadido a los imports
+  imports: [CommonModule, FormsModule, UiConfirmModal],
   templateUrl: './workout-active.html',
   styleUrl: './workout-active.css'
 })
@@ -256,7 +254,9 @@ export class WorkoutActive implements OnInit, OnDestroy {
     const payloadSesion = {
       fecha: fechaActual,
       pesoCorporalMomento: this.pesoCorporalInput() || 0,
-      idRutina: rutinaIRI
+      idRutina: rutinaIRI,
+      tiempo: this.segundosTranscurridos,
+      idUsuario: `/api/usuarios/11` //usuario temporal, datos del usuario con nombre usuario
     };
 
     // peticion para crear la sesion

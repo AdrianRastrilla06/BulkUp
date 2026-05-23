@@ -27,7 +27,6 @@ class LoginController extends AbstractController
         UsuariosRepository $usuariosRepository,
         UserPasswordHasherInterface $passwordHasher
     ): JsonResponse {
-        //Coge los datos de Angular
         $data = json_decode($request->getContent(), true);
         $email = $data['email'] ?? null;
         $password = $data['password'] ?? null;
@@ -36,25 +35,28 @@ class LoginController extends AbstractController
             return new JsonResponse(['error' => 'Email y contraseña son obligatorios'], 400);
         }
 
-        // Busca si el usuario existe
         $usuario = $usuariosRepository->findOneBy(['email' => $email]);
 
         if (!$usuario) {
-            // si el usuario no existe devuelve error
             return new JsonResponse(['error' => 'Credenciales inválidas'], 401);
         }
 
-        // 3. compara contraseña
         if (!$passwordHasher->isPasswordValid($usuario, $password)) {
             return new JsonResponse(['error' => 'Credenciales inválidas'], 401);
         }
 
-        // 4. Si todo es correcto, se devuelve a angular
         return new JsonResponse([
             'status' => 'ok',
-            'id' => $usuario->getId(),
-            'iri' => '/api/usuarios/' . $usuario->getId(),
-            'nombreUsuario' => $usuario->getNombreUsuario()
+            'usuario' => [
+                'id' => $usuario->getId(),
+                'iri' => '/api/usuarios/' . $usuario->getId(),
+                'nombreUsuario' => $usuario->getNombreUsuario(),
+                'email' => $usuario->getEmail(),
+                'biografia' => $usuario->getBiografia(),
+                'fotoPerfil' => $usuario->getFotoPerfil(),
+                'fechaRegistro' => $usuario->getFechaRegistro() ? $usuario->getFechaRegistro()->format('Y-m-d') : null,
+                'esAdmin' => $usuario->getEsAdmin() === 1 // Convertimos a booleano para Angular
+            ]
         ], 200);
     }
 }

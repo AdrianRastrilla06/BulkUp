@@ -14,6 +14,7 @@ export class WorkoutService {
     private relationUrl = 'http://127.0.0.1:8000/api/rutina_ejercicios';
     private sessionUrl = 'http://127.0.0.1:8000/api/sesiones';
     private resultsUrl = 'http://127.0.0.1:8000/api/resultados_ejercicios';
+    private dashboardUrl = 'http://127.0.0.1:8000/api/dashboard/resumen';
 
     /**
      * @description Recupera el listado completo de rutinas desde la base de datos.
@@ -87,5 +88,12 @@ export class WorkoutService {
      */
     createExerciseResult(payload: any): Observable<any> {
         return this.http.post<any>(this.resultsUrl, payload);
+    }
+
+    /**
+     * @description Obtiene los datos reales para la pantalla de inicio.
+     */
+    getDashboardResumen(idUsuario: number): Observable<any> {
+        return this.http.get<any>(`${this.dashboardUrl}/${idUsuario}`);
     }
 }

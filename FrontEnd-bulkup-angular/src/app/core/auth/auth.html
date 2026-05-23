@@ -10,36 +10,47 @@
       </p>
     </div>
 
+    @if (errorMessage()) {
+    <div class="bg-red-50 border border-red-100 rounded-2xl px-4 py-3 text-sm text-red-600 font-bold text-center animate-fade-in">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    @if (showSuccess()) {
+    <div class="bg-green-50 border border-green-100 rounded-2xl px-4 py-3 text-sm text-green-600 font-bold text-center animate-fade-in">
+      ¡Cuenta creada con éxito! Redirigiendo al login...
+    </div>
+    }
+
     <form [formGroup]="authForm" (ngSubmit)="onSubmit()" class="mt-8 space-y-6">
 
       @if (mode() === 'register') {
-        <div class="animate-fade-in">
-          <label class="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de usuario</label>
-          <input formControlName="nombreUsuario" type="text" placeholder="Tu apodo"
-                 class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
-        </div>
+      <div class="animate-fade-in">
+        <label class="text-xs font-bold text-gray-500 uppercase ml-1">Nombre de usuario</label>
+        <input formControlName="nombreUsuario" type="text" placeholder="Tu apodo" class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+        @if (getError('nombreUsuario')) {
+        <span class="text-[10px] text-red-500 font-bold ml-2">{{ getError('nombreUsuario') }}</span>
+        }
+      </div>
       }
 
       <div>
         <label class="text-xs font-bold text-gray-500 uppercase ml-1">Email</label>
-        <input formControlName="email" type="email" placeholder="ejemplo@correo.com"
-               class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+        <input formControlName="email" type="email" [class.ring-2]="getError('email')" [class.ring-red-400]="getError('email')" class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+        @if (getError('email')) {
+        <span class="text-[10px] text-red-500 font-bold ml-2">{{ getError('email') }}</span>
+        }
       </div>
 
       <div>
         <label class="text-xs font-bold text-gray-500 uppercase ml-1">Contraseña</label>
-        <input formControlName="password" type="password" placeholder="••••••••"
-               class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none">
+        <input formControlName="password" type="password" [class.ring-2]="getError('password')" [class.ring-red-400]="getError('password')" class="w-full mt-1 p-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+        @if (getError('password')) {
+        <span class="text-[10px] text-red-500 font-bold ml-2">{{ getError('password') }}</span>
+        }
       </div>
 
-      @if (errorMessage()) {
-        <p class="text-red-500 text-sm font-bold text-center bg-red-50 p-3 rounded-xl">
-          {{ errorMessage() }}
-        </p>
-      }
-
-      <button type="submit" [disabled]="authForm.invalid || loading()"
-              class="group relative w-full flex justify-center py-4 px-4 border border-transparent font-bold rounded-2xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none transition-all disabled:bg-gray-200">
+      <button type="submit" [disabled]="authForm.invalid || loading()" class="group relative w-full flex justify-center py-4 px-4 border border-transparent font-bold rounded-2xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none transition-all disabled:bg-gray-200">
         <span class="absolute left-0 inset-y-0 flex items-center pl-3">
           <i class="ti" [class]="loading() ? 'ti-loader-2 animate-spin' : 'ti-lock'"></i>
         </span>
@@ -47,15 +58,17 @@
       </button>
 
       <div class="text-center pt-4">
-        <button type="button" (click)="toggleMode(mode() === 'login' ? 'register' : 'login')"
-                class="text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors">
+        <button type="button" (click)="toggleMode(mode() === 'login' ? 'register' : 'login')" class="text-sm font-bold text-blue-600 hover:text-blue-800 transition-colors">
           {{ mode() === 'login' ? '¿No tienes cuenta? Regístrate aquí' : '¿Ya tienes cuenta? Inicia sesión' }}
         </button>
       </div>
 
       <div class="text-center">
-        <a routerLink="/bienvenida" class="text-xs text-gray-400 hover:underline">Volver a la página principal</a>
+        <a routerLink="/bienvenida" class="text-xs text-gray-400 hover:underline">
+          Volver a la página principal
+        </a>
       </div>
+
     </form>
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ExerciseService } from '../../services/exercise.service';
@@ -15,6 +15,7 @@ export class ExerciseEditComponent implements OnInit {
   private exService = inject(ExerciseService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  saveError = signal(false);
 
   exerciseId!: number;
   exerciseForm: FormGroup = this.fb.group({
@@ -35,19 +36,15 @@ export class ExerciseEditComponent implements OnInit {
     });
   }
 
-  onSubmit() {
+onSubmit() {
     if (this.exerciseForm.valid) {
       this.exService.update(this.exerciseId, this.exerciseForm.value).subscribe({
-        next: (response) => {
-          this.router.navigate(['/perfil/ejercicios']);
-        },
-        error: (err) => {
-          alert('Error al guardar');
+        next: () => this.router.navigate(['/perfil/ejercicios']),
+        error: () => {
+          this.saveError.set(true);
+          setTimeout(() => this.saveError.set(false), 3000);
         }
       });
-    } else {
-      console.warn('El formulario no es válido:', this.exerciseForm.errors);
-      // Esto te dirá si falta algún campo obligatorio por rellenar
     }
   }
 }

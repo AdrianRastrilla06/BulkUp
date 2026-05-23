@@ -1,53 +1,108 @@
-<div class="max-w-lg mx-auto my-10 space-y-6">
-  <div class="bg-white rounded-xl shadow-md p-6 border border-gray-100">
-    <div class="text-center">
-      <div class="w-32 h-32 rounded-full mx-auto bg-gray-200 border-4 border-white shadow-sm overflow-hidden">
-        <img src="https://ui-avatars.com/api/?name=Admin+Adminez&background=0D8ABC&color=fff" alt="Profile picture">
+<div class="max-w-lg mx-auto my-10 space-y-6 animate-fade-in">
+
+  <div class="bg-white rounded-3xl shadow-md p-8 border border-gray-100">
+
+    <!-- Avatar + info básica -->
+    <div class="text-center relative">
+
+      <button (click)="abrirEditor()" class="absolute top-0 right-0 p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-400 hover:text-gray-700">
+        <i class="ti ti-pencil text-lg"></i>
+      </button>
+
+      <div class="relative w-32 h-32 mx-auto">
+        <img [src]="fotoUrl()" alt="Foto de perfil" class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-md bg-gray-100">
+
+        @if (editando()) {
+        <label class="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full cursor-pointer">
+          <i class="ti ti-camera text-2xl text-white"></i>
+          <input type="file" accept="image/*" class="hidden" (change)="onFotoSeleccionada($event)">
+        </label>
+        }
       </div>
-      <h2 class="text-2xl font-bold mt-4 text-gray-800">Admin adminez</h2>
-      <p class="text-blue-600 font-medium">Deporte++</p>
+
+      @if (!editando()) {
+      <h2 class="text-2xl font-black mt-4 text-gray-900 capitalize">
+        {{ authService.currentUser()?.nombreUsuario }}
+      </h2>
+      @if (authService.currentUser()?.esAdmin) {
+      <span class="inline-block mt-1 px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full uppercase">Administrador</span>
+      } @else {
+      <p class="text-blue-600 font-medium text-sm mt-1">Usuario BulkUp</p>
+      }
+      }
     </div>
 
-    <div class="grid grid-cols-3 gap-2 mt-6 py-4 border-t border-b border-gray-50">
-      <div class="flex flex-col items-center">
-        <span class="text-gray-400 text-[10px] uppercase font-bold">Entrenamientos</span>
-        <span class="text-lg font-bold text-gray-700">24</span>
+    <!-- Formulario de edición -->
+    @if (editando()) {
+    <div class="mt-6 space-y-4 animate-fade-in">
+      <div>
+        <label class="text-xs font-bold text-gray-400 uppercase ml-1">Nombre de usuario</label>
+        <input [(ngModel)]="editNombre" type="text" class="w-full mt-1 p-3 bg-gray-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 font-bold text-gray-800">
       </div>
-
-      <div class="flex flex-col items-center border-x border-gray-100">
-        <span class="text-gray-400 text-[10px] uppercase font-bold">Horas</span>
-        <span class="text-lg font-bold text-gray-700">12</span>
+      <div>
+        <label class="text-xs font-bold text-gray-400 uppercase ml-1">Biografía</label>
+        <textarea [(ngModel)]="editBiografia" rows="3" placeholder="Cuéntanos algo sobre ti..." class="w-full mt-1 p-3 bg-gray-50 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500 text-sm text-gray-700 resize-none"></textarea>
       </div>
+      <div class="flex gap-3 pt-2">
+        <button (click)="cancelarEdicion()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold rounded-2xl transition-colors text-sm">
+          Cancelar
+        </button>
+        <button (click)="guardarPerfil()" [disabled]="guardando()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-2xl transition-colors text-sm disabled:opacity-60 flex items-center justify-center gap-2">
+          @if (guardando()) { <i class="ti ti-loader-2 animate-spin"></i> }
+          Guardar
+        </button>
+      </div>
+    </div>
+    }
 
+    <!-- Stats -->
+    @if (!editando()) {
+    <div class="grid grid-cols-4 gap-2 mt-8 py-6 border-y border-gray-50">
       <div class="flex flex-col items-center">
-        <span class="text-gray-400 text-[10px] uppercase font-bold">Total KG</span>
-        <span class="text-lg font-bold text-gray-700">1,250</span>
+        <span class="text-gray-400 text-[10px] uppercase font-black tracking-widest text-center leading-tight">Sesiones</span>
+        <span class="text-xl font-black text-gray-800 mt-1">{{ stats().sesiones }}</span>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-gray-400 text-[10px] uppercase font-black tracking-widest text-center leading-tight">Rutinas</span>
+        <span class="text-xl font-black text-gray-800 mt-1">{{ stats().rutinas }}</span>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-gray-400 text-[10px] uppercase font-black tracking-widest text-center leading-tight">Días / 30d</span>
+        <span class="text-xl font-black text-blue-600 mt-1">{{ stats().diasUltimos30 }}</span>
+      </div>
+      <div class="flex flex-col items-center">
+        <span class="text-gray-400 text-[10px] uppercase font-black tracking-widest text-center leading-tight">Desde</span>
+        <span class="text-sm font-black text-gray-800 mt-1">{{ stats().fechaRegistro }}</span>
       </div>
     </div>
 
-    <div class="mt-5">
-      <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wide">Biografía</h3>
+    <!-- Biografía -->
+    <div class="mt-6">
+      <h3 class="text-xs font-black text-gray-400 uppercase tracking-widest">Biografía</h3>
       <p class="text-gray-600 mt-2 text-sm leading-relaxed">
-        Ejemplo de descripcion
+        {{ authService.currentUser()?.biografia || 'Sin descripción todavía.' }}
       </p>
     </div>
+    }
 
-    <div class="mt-10 flex flex-col gap-4">
-
-      <a routerLink="/perfil/ejercicios" routerLinkActive="ring-2 ring-blue-500 ring-offset-2" class="w-full py-3 bg-blue-600 text-white text-center font-semibold rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2">
-        <i class="ti ti-barbell text-lg"></i>
-        Ver Biblioteca de Ejercicios
+    <!-- Acciones -->
+    @if (!editando()) {
+    <div class="mt-10 space-y-4">
+      <a routerLink="/perfil/ejercicios" class="w-full py-4 bg-blue-600 text-white text-center font-bold rounded-2xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-100 flex items-center justify-center gap-2">
+        <i class="ti ti-barbell text-xl"></i>
+        Biblioteca de Ejercicios
       </a>
 
-      <a routerLink="nuevo" class="w-full py-3 bg-white text-blue-600 border-2 border-blue-600 text-center font-semibold rounded-xl hover:bg-blue-50 transition-all flex items-center justify-center gap-2">
-        <i class="ti ti-plus text-lg"></i>
-        Crear Nuevo Ejercicio
-      </a>
-
+      @if (authService.currentUser()?.esAdmin) {
+      <div class="pt-6 mt-6 border-t border-gray-100">
+        <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Administración del Sistema</p>
+        <a routerLink="/perfil/usuarios" class="w-full py-4 bg-gray-900 text-white text-center font-bold rounded-2xl hover:bg-black transition-all shadow-lg shadow-gray-200 flex items-center justify-center gap-2">
+          <i class="ti ti-users text-xl"></i>
+          Gestionar Usuarios
+        </a>
+      </div>
+      }
     </div>
-  </div>
-
-  <div class="mt-4">
-    <router-outlet></router-outlet>
+    }
   </div>
 </div>

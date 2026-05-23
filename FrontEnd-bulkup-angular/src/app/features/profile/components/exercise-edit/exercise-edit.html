@@ -61,6 +61,11 @@
       <button type="button" routerLink="/perfil/ejercicios" class="flex-1 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-all">
         Cancelar
       </button>
+      @if (saveError()) {
+  <div class="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold text-center animate-fade-in">
+    <i class="ti ti-alert-circle"></i> Error al guardar los cambios
+  </div>
+}
       <button type="submit" [disabled]="exerciseForm.invalid" class="flex-1 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all disabled:bg-gray-300 shadow-lg shadow-blue-100">
         Guardar Cambios
       </button>

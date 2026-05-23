@@ -1,6 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { UiCard } from '../../shared/components/ui-card/ui-card';
 import { CommonModule } from '@angular/common';
+import { WorkoutService } from '../workouts/services/workout.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -9,47 +11,72 @@ import { CommonModule } from '@angular/common';
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
-  // 1. Calendario Mensual (Simulación de 31 días)
+export class Home implements OnInit {
+  private workoutService = inject(WorkoutService);
+  private authService = inject(AuthService);
+
+  loading = signal(true);
+
+  // Calendario
   diasSemanaNombres = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
-  offsetDias = new Array(4); // Espacios vacíos para que el día 1 cuadre en viernes
+  offsetDias: any[] = [];
+  diasMes = signal<any[]>([]);
 
-  diasMes = signal(
-    Array.from({ length: 31 }, (_, i) => ({
-      dia: i + 1,
-      entrenado: [2, 4, 7, 9, 12, 14, 16, 19].includes(i + 1), // Días marcados como entrenados
-      hoy: i + 1 === 20 // Marca el día actual
-    }))
-  );
-
-  // 2. Gráfico de Músculos (Tailwind nativo)
-  estadisticasMusculos = signal([
-    { nombre: 'Pecho', porcentaje: 35, color: 'bg-blue-500' },
-    { nombre: 'Espalda', porcentaje: 25, color: 'bg-indigo-500' },
-    { nombre: 'Pierna', porcentaje: 20, color: 'bg-emerald-500' },
-    { nombre: 'Brazos', porcentaje: 15, color: 'bg-amber-500' },
-    { nombre: 'Hombros', porcentaje: 5, color: 'bg-purple-500' }
-  ]);
-
-  // 3. Cómputo Interactivo (Toggle Semana/Mes)
+  // Tarjetas
+  estadisticasMusculos = signal<any[]>([]);
   vistaComputo = signal<'semana' | 'mes'>('semana');
+  datosComputo = signal<any>({ semana: {}, mes: {} });
+  ultimoEntrenamiento = signal<any>({});
+  logroUltimaRutina = signal<any>({});
 
-  datosComputo = signal({
-    semana: { volumen: '13.200', series: 28, tiempo: '3h 10m' },
-    mes: { volumen: '54.500', series: 112, tiempo: '14h 45m' }
-  });
+  ngOnInit(): void {
+    const idUsuario = this.authService.currentUser()?.id;
 
-  // 4. Último entrenamiento y Récord
-  ultimoEntrenamiento = signal({
-    titulo: 'Día de Pecho y Tríceps',
-    fecha: 'Ayer',
-    volumen: '4.500',
-    tiempo: '1h 15m'
-  });
+    if (!idUsuario) {
+      console.warn('No hay usuario logueado en el dashboard.');
+      this.loading.set(false);
+      return;
+    }
 
-  logroUltimaRutina = signal({
-    ejercicio: 'Press Banca',
-    peso: 100,
-    detalle: 'Mejor serie histórica (+5kg)'
-  });
+    // Calcular el offset del calendario para el mes actual
+    const hoy = new Date();
+    const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    // getDay() devuelve 0=domingo, convertimos a lunes=0
+    const diaSemana = primerDiaMes.getDay();
+    const offsetLunes = diaSemana === 0 ? 6 : diaSemana - 1;
+    this.offsetDias = new Array(offsetLunes);
+
+    this.cargarDatosReales(idUsuario);
+  }
+
+  cargarDatosReales(idUsuario: number): void {
+    this.workoutService.getDashboardResumen(idUsuario).subscribe({
+      next: (data) => {
+        const diaActual = new Date().getDate();
+        const diasEnMes = new Date(
+          new Date().getFullYear(),
+          new Date().getMonth() + 1,
+          0
+        ).getDate();
+
+        const calendarioConstruido = Array.from({ length: diasEnMes }, (_, i) => ({
+          dia: i + 1,
+          entrenado: data.diasEntrenadosMes.includes(i + 1),
+          hoy: i + 1 === diaActual
+        }));
+
+        this.diasMes.set(calendarioConstruido);
+        this.estadisticasMusculos.set(data.estadisticasMusculos);
+        this.datosComputo.set(data.datosComputo);
+        this.ultimoEntrenamiento.set(data.ultimoEntrenamiento);
+        this.logroUltimaRutina.set(data.logroUltimaRutina);
+
+        this.loading.set(false);
+      },
+      error: (err) => {
+        console.error('Error al cargar el resumen del dashboard:', err);
+        this.loading.set(false);
+      }
+    });
+  }
 }
