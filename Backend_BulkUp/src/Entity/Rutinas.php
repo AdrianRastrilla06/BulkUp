@@ -39,14 +39,14 @@ class Rutinas
     private ?int $esPublico = null;
 
     #[ORM\ManyToOne(inversedBy: 'rutinas')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['rutina:read', 'rutina:write'])]
     private ?Usuarios $idCreador = null;
 
-    #[ORM\OneToMany(targetEntity: Sesiones::class, mappedBy: 'idRutina')]
+    #[ORM\OneToMany(targetEntity: Sesiones::class, mappedBy: 'idRutina', cascade: ['remove'], orphanRemoval: true)]
     private Collection $sesiones;
 
-    #[ORM\OneToMany(targetEntity: RutinaEjercicios::class, mappedBy: 'idRutina', cascade: ['remove'])]
+    #[ORM\OneToMany(targetEntity: RutinaEjercicios::class, mappedBy: 'idRutina', cascade: ['remove'], orphanRemoval: true)]
     #[Groups(['rutina:read'])]
     private Collection $rutinaEjercicios;
 

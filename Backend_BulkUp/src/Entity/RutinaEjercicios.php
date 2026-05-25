@@ -39,31 +39,26 @@ class RutinaEjercicios
     #[Groups(['rutina:read'])]
     private ?int $id = null;
 
-    /** @description El orden de aparición del ejercicio dentro de la rutina. [cite: 2025-10-27] */
     #[ORM\Column]
     #[Groups(['rutina:read', 'rutina:write'])]
     private ?int $orden = null;
 
-    /** @description Cantidad de repeticiones objetivo por cada serie (Formato JSON array). [cite: 2025-10-27] */
     #[ORM\Column(type: Types::JSON)]
     #[Groups(['rutina:read', 'rutina:write'])]
     private array $repsObjetivo = [];
 
-    /** @description Vínculo con la entidad Rutina. [cite: 2025-10-27] */
-    #[ORM\ManyToOne(inversedBy: 'rutinaEjercicios')]
-    #[ORM\JoinColumn(nullable: false)]
-    // --- AQUÍ ESTÁ LA MAGIA: Quitamos 'rutina:read' para evitar el bucle infinito ---
+    #[ORM\ManyToOne(targetEntity: Rutinas::class, inversedBy: 'rutinaEjercicios')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['rutina:write'])]
     private ?Rutinas $idRutina = null;
 
-    /** @description Vínculo con la entidad Ejercicio. [cite: 2025-10-27] */
     #[ORM\ManyToOne(inversedBy: 'rutinaEjercicios')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['rutina:read', 'rutina:write'])]
     private ?Ejercicios $idEjercicio = null;
 
     /**
-     * @return int|null Identificador único del registro. [cite: 2025-10-27]
+     * @return int|null Identificador único del registro.
      */
     public function getId(): ?int
     {
@@ -71,7 +66,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @return int|null El orden asignado. [cite: 2025-10-27]
+     * @return int|null El orden asignado.
      */
     public function getOrden(): ?int
     {
@@ -79,7 +74,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @param int $orden Establece la posición del ejercicio. [cite: 2025-10-27]
+     * @param int $orden Establece la posición del ejercicio.
      * @return static
      */
     public function setOrden(int $orden): static
@@ -100,7 +95,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @return Rutinas|null La rutina asociada. [cite: 2025-10-27]
+     * @return Rutinas|null La rutina asociada.
      */
     public function getIdRutina(): ?Rutinas
     {
@@ -108,7 +103,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @param Rutinas|null $idRutina Asigna la rutina correspondiente. [cite: 2025-10-27]
+     * @param Rutinas|null $idRutina Asigna la rutina correspondiente.
      * @return static
      */
     public function setIdRutina(?Rutinas $idRutina): static
@@ -118,7 +113,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @return Ejercicios|null El ejercicio asociado. [cite: 2025-10-27]
+     * @return Ejercicios|null El ejercicio asociado.
      */
     public function getIdEjercicio(): ?Ejercicios
     {
@@ -126,7 +121,7 @@ class RutinaEjercicios
     }
 
     /**
-     * @param Ejercicios|null $idEjercicio Asigna el ejercicio correspondiente. [cite: 2025-10-27]
+     * @param Ejercicios|null $idEjercicio Asigna el ejercicio correspondiente.
      * @return static
      */
     public function setIdEjercicio(?Ejercicios $idEjercicio): static

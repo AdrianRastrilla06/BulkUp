@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-user-list',
@@ -11,6 +12,7 @@ import { RouterLink } from '@angular/router';
 })
 export class UserList implements OnInit {
   private http = inject(HttpClient);
+  public authService = inject(AuthService);
 
   usuarios = signal<any[]>([]);
   loading = signal(true);

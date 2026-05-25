@@ -61,13 +61,13 @@ class Usuarios implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * @var Collection<int, Rutinas>
      */
-    #[ORM\OneToMany(targetEntity: Rutinas::class, mappedBy: 'idCreador')]
+    #[ORM\OneToMany(targetEntity: Rutinas::class, mappedBy: 'idCreador', cascade: ['remove'], orphanRemoval: true)]
     private Collection $rutinas;
 
     /**
      * @var Collection<int, Sesiones>
      */
-    #[ORM\OneToMany(targetEntity: Sesiones::class, mappedBy: 'idUsuario')]
+    #[ORM\OneToMany(targetEntity: Sesiones::class, mappedBy: 'idUsuario', cascade: ['remove'], orphanRemoval: true)]
     private Collection $sesiones;
 
     public function __construct()

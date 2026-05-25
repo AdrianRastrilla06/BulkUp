@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiResource;//conectar con api
+use ApiPlatform\Metadata\ApiResource; //conectar con api
 use App\Repository\ResultadosEjercicioRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -33,8 +33,8 @@ class ResultadosEjercicio
     #[ORM\Column]
     private ?int $calidadSerie = null;
 
-    #[ORM\ManyToOne(inversedBy: 'resultadosEjercicios')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\ManyToOne(targetEntity: Sesiones::class, inversedBy: 'resultadosEjercicios')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Sesiones $idSesion = null;
 
     #[ORM\ManyToOne(inversedBy: 'resultadosEjercicios')]

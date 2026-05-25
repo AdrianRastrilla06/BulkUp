@@ -64,12 +64,17 @@ export class Auth implements OnInit {
     nombreControl?.updateValueAndValidity();
   }
 
-  onSubmit(): void {
+onSubmit(): void {
     if (this.authForm.invalid) return;
 
     this.loading.set(true);
     this.errorMessage.set('');
-    const { email, password, nombreUsuario } = this.authForm.value;
+
+    // limpieza de espacios
+    const rawFormValue = this.authForm.value;
+    const email = rawFormValue.email.trim();
+    const password = rawFormValue.password;
+    const nombreUsuario = rawFormValue.nombreUsuario;
 
     if (this.mode() === 'login') {
       this.authService.login(email, password).subscribe({

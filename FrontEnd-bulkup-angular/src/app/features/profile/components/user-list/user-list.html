@@ -29,22 +29,29 @@
             </td>
             <td class="px-6 py-4">
               <div class="flex items-center justify-end gap-2">
-                <!-- Botón Cambiar Rango -->
-                <button (click)="cambiarRango(user)"
-                        [ngClass]="user.esAdmin === 1
-                          ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
-                          : 'bg-blue-600 hover:bg-blue-700 text-white'"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors">
-                  <i [class]="user.esAdmin === 1 ? 'ti ti-user-down' : 'ti ti-user-up'"></i>
-                  {{ user.esAdmin === 1 ? 'Quitar Admin' : 'Hacer Admin' }}
-                </button>
 
-                <!-- Botón Eliminar -->
-                <button (click)="confirmarEliminar(user)"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 transition-colors">
-                  <i class="ti ti-trash"></i>
-                  Eliminar
-                </button>
+                @if (user.id !== authService.currentUser()?.id) {
+                  <button (click)="cambiarRango(user)"
+                          [ngClass]="user.esAdmin === 1
+                            ? 'bg-gray-100 hover:bg-gray-200 text-gray-600'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white'"
+                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors">
+                    <i [class]="user.esAdmin === 1 ? 'ti ti-user-down' : 'ti ti-user-up'"></i>
+                    {{ user.esAdmin === 1 ? 'Quitar Admin' : 'Hacer Admin' }}
+                  </button>
+
+                  <button (click)="confirmarEliminar(user)"
+                          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 transition-colors">
+                    <i class="ti ti-trash"></i>
+                    Eliminar
+                  </button>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 text-gray-400 uppercase tracking-wider">
+                    <i class="ti ti-user-check"></i>
+                    Tú
+                  </span>
+                }
+
               </div>
             </td>
           </tr>
@@ -54,7 +61,6 @@
   </div>
 </div>
 
-<!-- Modal de confirmación de eliminación -->
 @if (usuarioAEliminar()) {
   <div class="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in"
        (click)="cancelarEliminar()">

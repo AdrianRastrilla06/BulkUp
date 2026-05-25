@@ -38,11 +38,11 @@ class LoginController extends AbstractController
         $usuario = $usuariosRepository->findOneBy(['email' => $email]);
 
         if (!$usuario) {
-            return new JsonResponse(['error' => 'Credenciales inválidas'], 401);
+            return new JsonResponse(['error' => 'DEBUG: Usuario no encontrado con ese email'], 401);
         }
 
         if (!$passwordHasher->isPasswordValid($usuario, $password)) {
-            return new JsonResponse(['error' => 'Credenciales inválidas'], 401);
+            return new JsonResponse(['error' => 'DEBUG: La contraseña no coincide con el hash'], 401);
         }
 
         return new JsonResponse([

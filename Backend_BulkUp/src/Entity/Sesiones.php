@@ -2,7 +2,7 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiResource;//conectar con api
+use ApiPlatform\Metadata\ApiResource; //conectar con api
 use App\Repository\SesionesRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -23,19 +23,20 @@ class Sesiones
     #[ORM\Column]
     private ?float $pesoCorporalMomento = null;
 
-    #[ORM\ManyToOne(inversedBy: 'sesiones')]
+    #[ORM\ManyToOne(targetEntity: Usuarios::class, inversedBy: 'sesiones')]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?Usuarios $idUsuario = null;
 
-    #[ORM\ManyToOne(inversedBy: 'sesiones')]
+    #[ORM\ManyToOne(targetEntity: Rutinas::class, inversedBy: 'sesiones')]
+    #[ORM\JoinColumn(onDelete: 'CASCADE')]
     private ?Rutinas $idRutina = null;
-
     #[ORM\Column(nullable: true)]
     private ?int $tiempo = null;
 
     /**
      * @var Collection<int, ResultadosEjercicio>
      */
-    #[ORM\OneToMany(targetEntity: ResultadosEjercicio::class, mappedBy: 'idSesion')]
+    #[ORM\OneToMany(targetEntity: ResultadosEjercicio::class, mappedBy: 'idSesion', cascade: ['remove'], orphanRemoval: true)]
     private Collection $resultadosEjercicios;
 
     public function __construct()

@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { WorkoutService } from '../../services/workout.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { UiConfirmModal } from '../../../../shared/components/ui-confirm-modal/ui-confirm-modal';
+import { AuthService } from '../../../../core/services/auth.service';
 @Component({
   selector: 'app-workout-active',
   standalone: true,
@@ -16,6 +17,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private workoutService = inject(WorkoutService);
+  private authService = inject(AuthService);
 
   // estados
   loading = signal(true);
@@ -40,7 +42,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
     message: '',
     type: 'info' as 'info' | 'danger' | 'success',
     icon: '',
-    action: () => {}
+    action: () => { }
   });
 
   private cronometroInterval: any;
@@ -210,7 +212,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
         message: 'No has marcado ninguna serie con el check verde. Registra algo de esfuerzo antes de terminar.',
         type: 'danger',
         icon: 'ti ti-alert-triangle',
-        action: () => {}
+        action: () => { }
       });
       this.showModal.set(true);
       return;
@@ -250,13 +252,16 @@ export class WorkoutActive implements OnInit, OnDestroy {
     const rutinaIRI = `/api/rutinas/${this.rutinaInfo().id}`;
     const fechaActual = new Date().toISOString();
 
+    //id del usuario actual
+    const userId = this.authService.currentUser()?.id;
+
     // datos de la sesion principal
     const payloadSesion = {
       fecha: fechaActual,
       pesoCorporalMomento: this.pesoCorporalInput() || 0,
       idRutina: rutinaIRI,
       tiempo: this.segundosTranscurridos,
-      idUsuario: `/api/usuarios/11` //usuario temporal, datos del usuario con nombre usuario
+      idUsuario: `/api/usuarios/${userId}`
     };
 
     // peticion para crear la sesion
@@ -273,7 +278,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
           message: 'Hubo un problema al contactar con la base de datos.',
           type: 'danger',
           icon: 'ti ti-wifi-off',
-          action: () => {}
+          action: () => { }
         });
         this.showModal.set(true);
         this.isSaving.set(false);
