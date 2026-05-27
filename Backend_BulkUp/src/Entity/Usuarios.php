@@ -240,4 +240,9 @@ class Usuarios implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
+    public function eraseCredentials(): void
+    {
+        //metodo para que no falle al registrar y logear
+    }
+
 }

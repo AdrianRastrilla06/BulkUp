@@ -92,7 +92,7 @@ export class Home implements OnInit {
       this.chartInstance.destroy();
     }
 
-    // mock por si acaso
+    // mock de los datos futura conexion real
     const labels = datosGrafica?.fechas || ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'];
     const dataVolumen = datosGrafica?.volumenes || [3200, 4500, 4100, 5800];
 
