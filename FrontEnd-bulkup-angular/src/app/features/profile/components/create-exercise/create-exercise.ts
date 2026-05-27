@@ -22,7 +22,7 @@ export class ExerciseCreateComponent {
     musculoPrincipal: ['', Validators.required],
     equipamiento: ['', Validators.required],
     foto: ['https://via.placeholder.com/150'], //foto placeholder
-    urlVideo: [''] //puede ir vcio
+    urlVideo: [''] //puede ir vacio
   });
 
   onSubmit() {

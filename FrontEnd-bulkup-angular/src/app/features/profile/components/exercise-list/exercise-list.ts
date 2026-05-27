@@ -26,7 +26,7 @@ export class ExerciseList {
   if (confirmar) {
     this.exService.delete(id).subscribe({
       next: () => {
-        // Actualizamos el signal filtrando el ejercicio borrado
+        // actualiza el signal filtrando el ejercicio borrado
         this.ejercicios.update(actuales => actuales.filter(e => e.id !== id));
       },
       error: (err) => console.error('Error al borrar:', err)

@@ -27,10 +27,10 @@ export class ExerciseEditComponent implements OnInit {
     urlVideo: [''] //puede ir vcio
   });
   ngOnInit() {
-    // 1. Pillamos el ID de la URL
+    // coge el id de la url
     this.exerciseId = Number(this.route.snapshot.paramMap.get('id'));
 
-    // 2. Cargamos los datos actuales de Symfony
+    // carga los datos actuales de symfony
     this.exService.getById(this.exerciseId).subscribe(datos => {
       this.exerciseForm.patchValue(datos); // Rellena el formulario automáticamente
     });

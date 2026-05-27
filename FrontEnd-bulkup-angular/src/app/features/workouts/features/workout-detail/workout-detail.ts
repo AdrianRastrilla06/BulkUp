@@ -24,7 +24,7 @@ export class WorkoutDetail implements OnInit {
   loading = signal(true);
   isEditing = signal(false);
 
-  // --- SEÑALES PARA EL BUSCADOR DE EJERCICIOS ---
+  // signals para buscar ejercicios
   mostrandoBuscador = signal(false);
   todosLosEjercicios = signal<any[]>([]);
   filtroNombre = signal('');
@@ -36,7 +36,7 @@ export class WorkoutDetail implements OnInit {
     });
   });
 
-  // --- SEÑALES PARA EL MODAL DE CONFIRMACIÓN ---
+  // modal de confirmacion
   showModal = signal(false);
   modalConfig = signal({
     title: '',
@@ -173,9 +173,7 @@ export class WorkoutDetail implements OnInit {
       this.cargarRutina(this.rutina().id.toString());
     });
   }
-// ==========================================
-  // LÓGICA DEL MODAL Y BORRADOS
-  // ==========================================
+  // Borrados
 
   alConfirmarModal(): void {
     this.showModal.set(false);

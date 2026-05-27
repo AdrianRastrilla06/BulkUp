@@ -130,7 +130,6 @@ class Sesiones
     public function removeResultadosEjercicio(ResultadosEjercicio $resultadosEjercicio): static
     {
         if ($this->resultadosEjercicios->removeElement($resultadosEjercicio)) {
-            // set the owning side to null (unless already changed)
             if ($resultadosEjercicio->getIdSesion() === $this) {
                 $resultadosEjercicio->setIdSesion(null);
             }

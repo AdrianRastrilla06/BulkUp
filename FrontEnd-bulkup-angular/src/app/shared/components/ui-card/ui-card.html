@@ -1,8 +1,8 @@
 <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 flex flex-col hover:shadow-md transition-shadow cursor-pointer">
 
-  <!-- Cabecera de la tarjeta (Icono + Títulos) -->
+  <!-- Cabecera de la tarjeta-->
   <div class="flex items-center gap-4">
-    <!-- Si le pasas un icono, pinta esta caja -->
+    <!-- Para poner iconos -->
     <div *ngIf="icono" class="grid place-items-center bg-blue-50 text-blue-600 p-3 rounded-lg">
       <i class="ti ti-weight"></i>    </div>
 
@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <!-- Contenido extra que variará según la vista (botones, estadísticas, etc.) -->
+  <!-- Contenido extra para botones etc -->
   <div class="mt-4 text-gray-600">
     <ng-content></ng-content>
   </div>

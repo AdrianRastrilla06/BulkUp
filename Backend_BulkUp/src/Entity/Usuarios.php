@@ -232,7 +232,6 @@ class Usuarios implements UserInterface, PasswordAuthenticatedUserInterface
     public function getRoles(): array
     {
         $roles = [];
-        // Si es_admin es 1, le damos el rol de ADMIN de Symfony
         if ($this->esAdmin === 1) {
             $roles[] = 'ROLE_ADMIN';
         }
@@ -241,8 +240,4 @@ class Usuarios implements UserInterface, PasswordAuthenticatedUserInterface
         return array_unique($roles);
     }
 
-    public function eraseCredentials(): void
-    {
-        // Si guardas datos temporales sensibles, bórralos aquí
-    }
 }

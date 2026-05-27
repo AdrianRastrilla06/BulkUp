@@ -182,9 +182,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
     this.seriesCompletadas.set(calculoSeries);
   }
 
-  // ==========================================
-  // LÓGICA DEL MODAL Y GUARDADO
-  // ==========================================
+  //LOGICA DE GUARDADO
 
   alConfirmarModal(): void {
     this.showModal.set(false);
@@ -241,7 +239,6 @@ export class WorkoutActive implements OnInit, OnDestroy {
 
   ejecutarDescarte(): void {
     this.detenerCronometro();
-    // Navegamos directamente fuera sin guardar nada
     this.router.navigate(['/entrenamiento']);
   }
 
@@ -272,7 +269,6 @@ export class WorkoutActive implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.error('Error al crear la sesión principal:', err);
-        // Si falla la conexión, también podemos usar el modal
         this.modalConfig.set({
           title: 'Error de conexión',
           message: 'Hubo un problema al contactar con la base de datos.',

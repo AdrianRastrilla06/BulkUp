@@ -56,8 +56,6 @@ class Rutinas
         $this->rutinaEjercicios = new ArrayCollection();
     }
 
-    // ... (El resto de tus Getters y Setters se mantienen exactamente igual, no los borres)
-
     public function getId(): ?int
     {
         return $this->id;

@@ -28,7 +28,7 @@ class DashboardController extends AbstractController
         $inicioSemana = new \DateTime('monday this week 00:00:00');
         $finSemana = new \DateTime('sunday this week 23:59:59');
 
-        // 1. DÍAS ENTRENADOS ESTE MES
+        // Dias entrenados del mes
         $sesionesMes = $em->createQueryBuilder()
             ->select('s.fecha')
             ->from(Sesiones::class, 's')
@@ -47,7 +47,7 @@ class DashboardController extends AbstractController
         }
         $diasMes = array_values(array_unique($diasMes));
 
-        // 2. CÓMPUTO VOLUMEN/SERIES: SEMANA Y MES
+        // Computo volumen/series
         $statsSemana = $em->createQueryBuilder()
             ->select('SUM(re.pesoLogrado * re.repsLogrado) as volumen', 'COUNT(re.id) as series')
             ->from(ResultadosEjercicio::class, 're')
@@ -74,7 +74,7 @@ class DashboardController extends AbstractController
             ->getQuery()
             ->getSingleResult();
 
-        // 3. CÓMPUTO TIEMPOS (Consultamos la tabla Sesiones directamente)
+        // suma de tiempos entrenando
         $tiempoSemana = $em->createQueryBuilder()
             ->select('SUM(s.tiempo)')
             ->from(Sesiones::class, 's')
@@ -99,7 +99,7 @@ class DashboardController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult();
 
-        // 4. DISTRIBUCIÓN MUSCULAR
+        // distribucion muscular
         $musculosDb = $em->createQueryBuilder()
             ->select('e.musculoPrincipal as nombre', 'COUNT(re.id) as total')
             ->from(ResultadosEjercicio::class, 're')
@@ -130,7 +130,7 @@ class DashboardController extends AbstractController
             ];
         }
 
-        // 5. ÚLTIMO ENTRENAMIENTO Y LOGRO
+        // ultimo entrenamiento y logro
         $ultimaSesion = $em->createQueryBuilder()
             ->select('s.id', 's.fecha', 's.tiempo', 'r.titulo')
             ->from(Sesiones::class, 's')

@@ -6,20 +6,21 @@ use App\Repository\UsuariosRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
- * @description Controlador personalizado para gestionar el inicio de sesión lógico sin JWT.
+ * Controlador personalizado para gestionar el inicio de sesión.
  */
 class LoginController extends AbstractController
 {
     /**
-     * @description Recibe las credenciales, verifica el hash y devuelve los datos del usuario.
-     * @param Request $request La petición HTTP enviada desde Angular.
-     * @param UsuariosRepository $usuariosRepository Repositorio para buscar al usuario por email.
-     * @param UserPasswordHasherInterface $passwordHasher Servicio para comparar contraseñas encriptadas.
-     * @return JsonResponse Resultado de la validación.
+     * Recibe las credenciales, verifica el hash y devuelve los datos del usuario.
+     *
+     * @param Request $request
+     * @param UsuariosRepository $usuariosRepository
+     * @param UserPasswordHasherInterface $passwordHasher
+     * @return JsonResponse
      */
     #[Route('/api/login_simple', name: 'api_login_simple', methods: ['POST'])]
     public function login(
@@ -37,12 +38,8 @@ class LoginController extends AbstractController
 
         $usuario = $usuariosRepository->findOneBy(['email' => $email]);
 
-        if (!$usuario) {
-            return new JsonResponse(['error' => 'DEBUG: Usuario no encontrado con ese email'], 401);
-        }
-
-        if (!$passwordHasher->isPasswordValid($usuario, $password)) {
-            return new JsonResponse(['error' => 'DEBUG: La contraseña no coincide con el hash'], 401);
+        if (!$usuario || !$passwordHasher->isPasswordValid($usuario, $password)) {
+            return new JsonResponse(['error' => 'Credenciales inválidas'], 401);
         }
 
         return new JsonResponse([
@@ -55,7 +52,7 @@ class LoginController extends AbstractController
                 'biografia' => $usuario->getBiografia(),
                 'fotoPerfil' => $usuario->getFotoPerfil(),
                 'fechaRegistro' => $usuario->getFechaRegistro() ? $usuario->getFechaRegistro()->format('Y-m-d') : null,
-                'esAdmin' => $usuario->getEsAdmin() === 1 // Convertimos a booleano para Angular
+                'esAdmin' => (bool) $usuario->getEsAdmin()
             ]
         ], 200);
     }
