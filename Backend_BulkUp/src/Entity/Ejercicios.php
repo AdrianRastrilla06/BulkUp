@@ -19,6 +19,7 @@ use Symfony\Component\Serializer\Annotation\Groups;
 
 #[ORM\Entity(repositoryClass: EjerciciosRepository::class)]
 #[ApiResource(
+    paginationEnabled:false,
     operations: [
         new Get(),
         new GetCollection(),

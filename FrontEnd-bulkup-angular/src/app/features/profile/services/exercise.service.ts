@@ -6,7 +6,7 @@ import { map, Observable } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class ExerciseService {
     private http = inject(HttpClient);
-    private apiUrl = 'http://127.0.0.1:8000/api/ejercicios';
+    private apiUrl = 'http://127.0.0.1:8000/api/ejercicios?pagination=false';
 
     //lista de ejercicios
     getAll(): Observable<any[]> {

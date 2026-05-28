@@ -53,7 +53,7 @@ class RutinaEjercicios
     private ?Rutinas $idRutina = null;
 
     #[ORM\ManyToOne(inversedBy: 'rutinaEjercicios')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     #[Groups(['rutina:read', 'rutina:write'])]
     private ?Ejercicios $idEjercicio = null;
 

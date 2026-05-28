@@ -38,7 +38,7 @@ class ResultadosEjercicio
     private ?Sesiones $idSesion = null;
 
     #[ORM\ManyToOne(inversedBy: 'resultadosEjercicios')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Ejercicios $idEjercicio = null;
 
     public function getId(): ?int
