@@ -89,7 +89,13 @@
 
                 <td class="py-3 font-black text-gray-500">{{ $index + 1 }}</td>
 
-                <td class="py-3 text-gray-300 font-medium text-sm">-</td>
+                <td class="py-3 text-gray-400 font-bold text-sm">
+                  @if (serie.pesoAnterior) {
+                    {{ serie.pesoAnterior }} kg
+                  } @else {
+                    -
+                  }
+                </td>
 
                 <td class="py-3 px-1">
                   <input type="number" [(ngModel)]="serie.kg" (change)="recalcularTotales()" [disabled]="serie.completada" class="w-full text-center font-bold bg-gray-100 rounded-lg p-2 focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-transparent disabled:text-gray-800 transition-all placeholder:text-gray-300" placeholder="0">

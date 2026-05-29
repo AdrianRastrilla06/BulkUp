@@ -96,4 +96,17 @@ export class WorkoutService {
     getDashboardResumen(idUsuario: number): Observable<any> {
         return this.http.get<any>(`${this.dashboardUrl}/${idUsuario}`);
     }
+    /**
+     * @description Busca la última sesión de un usuario para una rutina específica.
+     */
+    getLastSession(userId: string | number, rutinaId: string | number): Observable<any> {
+        return this.http.get<any>(`${this.sessionUrl}?idUsuario=/api/usuarios/${userId}&idRutina=/api/rutinas/${rutinaId}&order[fecha]=desc&page=1`);
+    }
+
+    /**
+     * @description Obtiene los resultados de los ejercicios de una sesión concreta.
+     */
+    getSessionResults(sesionIri: string): Observable<any> {
+        return this.http.get<any>(`${this.resultsUrl}?idSesion=${sesionIri}`);
+    }
 }

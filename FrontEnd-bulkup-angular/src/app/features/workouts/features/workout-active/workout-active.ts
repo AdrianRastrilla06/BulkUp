@@ -59,19 +59,15 @@ export class WorkoutActive implements OnInit, OnDestroy {
     this.detenerCronometro();
   }
 
-  cargarRutinaParaEntrenar(id: string): void {
+cargarRutinaParaEntrenar(id: string): void {
     this.workoutService.getById(id).subscribe({
       next: (data) => {
         this.rutinaInfo.set({ titulo: data.titulo, id: data.id });
 
-        // plantilla a rellenar
         const ejerciciosPreparados = (data.rutinaEjercicios || []).map((rel: any) => {
-
-          // busqueda de errores
           const dataEjercicio = rel.ejercicio || rel.idEjercicio;
           let ejercicioIRI = '';
 
-          // se saca la iri a prueba de fallos
           if (dataEjercicio) {
             if (typeof dataEjercicio === 'string') {
               ejercicioIRI = dataEjercicio.startsWith('/api/') ? dataEjercicio : `/api/ejercicios/${dataEjercicio}`;
@@ -84,10 +80,7 @@ export class WorkoutActive implements OnInit, OnDestroy {
             }
           }
 
-          // limpieza por si trae el dominio "http://127.0.0.1..."
-          if (ejercicioIRI) {
-            ejercicioIRI = ejercicioIRI.replace(/^(?:\/\/|[^\/]+)*\//, '/');
-          }
+          if (ejercicioIRI) ejercicioIRI = ejercicioIRI.replace(/^(?:\/\/|[^\/]+)*\//, '/');
 
           return {
             relacionId: rel.id,
@@ -96,7 +89,8 @@ export class WorkoutActive implements OnInit, OnDestroy {
             series: (rel.repsObjetivo || []).map((reps: number) => ({
               objetivoReps: reps,
               kg: null,
-              repsLogradas: reps, // reps por defecto
+              pesoAnterior: null,
+              repsLogradas: reps,
               esfuerzo: null,
               calidad: null,
               completada: false
@@ -105,13 +99,72 @@ export class WorkoutActive implements OnInit, OnDestroy {
         });
 
         this.ejerciciosActivos.set(ejerciciosPreparados);
-        this.loading.set(false);
+
+        this.cargarHistorialAnterior(data.id);
       },
       error: (err) => {
         console.error('Error al cargar la rutina', err);
         this.loading.set(false);
       }
     });
+  }
+
+  cargarHistorialAnterior(idRutina: number): void {
+    const userId = this.authService.currentUser()?.id;
+    if (!userId) {
+      this.loading.set(false);
+      return;
+    }
+
+    this.workoutService.getLastSession(userId, idRutina).subscribe({
+      next: (res) => {
+        const sesiones = res['hydra:member'] || res;
+
+        if (sesiones && sesiones.length > 0) {
+          const ultimaSesion = sesiones[0];
+          const sesionIri = ultimaSesion['@id'] || `/api/sesiones/${ultimaSesion.id}`;
+
+          this.ultimoPesoConocido.set(ultimaSesion.pesoCorporalMomento || 75.5);
+          this.pesoCorporalInput.set(ultimaSesion.pesoCorporalMomento || null);
+
+          this.workoutService.getSessionResults(sesionIri).subscribe({
+            next: (resResultados) => {
+              const resultados = resResultados['hydra:member'] || resResultados;
+              this.aplicarHistorialAPlantilla(resultados);
+              this.loading.set(false);
+            },
+            error: () => this.loading.set(false)
+          });
+        } else {
+          this.loading.set(false);
+        }
+      },
+      error: () => this.loading.set(false)
+    });
+  }
+
+  aplicarHistorialAPlantilla(resultadosAntiguos: any[]): void {
+    const ejercicios = this.ejerciciosActivos();
+
+    ejercicios.forEach(ej => {
+      const historialEjercicio = resultadosAntiguos.filter(r =>
+        r.idEjercicio === ej.ejercicioIRI || (r.idEjercicio && r.idEjercicio['@id'] === ej.ejercicioIRI)
+      );
+
+      if (historialEjercicio.length > 0) {
+        ej.series.forEach((serie: any, index: number) => {
+          const resultadoAnterior = historialEjercicio.find(r => r.serieNumero === (index + 1));
+
+          if (resultadoAnterior) {
+            serie.pesoAnterior = resultadoAnterior.pesoLogrado;
+            serie.kg = resultadoAnterior.pesoLogrado;
+          }
+        });
+      }
+    });
+
+    this.ejerciciosActivos.set([...ejercicios]);
+    this.recalcularTotales();
   }
 
   // popups inicio

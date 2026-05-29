@@ -4,10 +4,13 @@ namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource; //conectar con api
 use App\Repository\ResultadosEjercicioRepository;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ResultadosEjercicioRepository::class)]
 #[ApiResource]
+#[ApiFilter(SearchFilter::class, properties: ['idSesion' => 'exact'])]
 class ResultadosEjercicio
 {
     #[ORM\Id]

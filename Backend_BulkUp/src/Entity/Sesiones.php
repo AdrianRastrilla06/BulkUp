@@ -6,10 +6,15 @@ use ApiPlatform\Metadata\ApiResource; //conectar con api
 use App\Repository\SesionesRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SesionesRepository::class)]
 #[ApiResource]
+#[ApiFilter(SearchFilter::class, properties: ['idUsuario' => 'exact', 'idRutina' => 'exact'])]
+#[ApiFilter(OrderFilter::class, properties: ['fecha' => 'DESC'])]
 class Sesiones
 {
     #[ORM\Id]
