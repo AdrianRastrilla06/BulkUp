@@ -1,13 +1,14 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './user-list.html'
 })
 export class UserList implements OnInit {
@@ -18,6 +19,18 @@ export class UserList implements OnInit {
   loading = signal(true);
   usuarioAEliminar = signal<any | null>(null);
   loadingEliminar = signal(false);
+
+  //buscador usuarios
+  searchQuery = signal('');
+  usuariosFiltrados = computed(() => {
+    const query = this.searchQuery().toLowerCase().trim();
+    if (!query) return this.usuarios();
+
+    return this.usuarios().filter(u =>
+      u.email?.toLowerCase().includes(query) ||
+      u.nombreUsuario?.toLowerCase().includes(query)
+    );
+  });
 
   ngOnInit() {
     this.http.get<any>('http://127.0.0.1:8000/api/usuarios').subscribe({

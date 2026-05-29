@@ -6,16 +6,23 @@
     <h2 class="text-2xl font-black text-gray-800">Biblioteca</h2>
   </div>
 
-  @if (authService.currentUser()?.esAdmin) {
-  <a routerLink="/perfil/nuevo" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all animate-fade-in">
-    <i class="ti ti-plus text-lg"></i>
-    Nuevo Ejercicio
-  </a>
-  }
+  <div class="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
+    <div class="relative w-full sm:w-64">
+      <i class="ti ti-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar ejercicio..." class="w-full pl-11 pr-4 py-3 bg-white rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition-all text-sm font-medium text-gray-700 shadow-sm">
+    </div>
+
+    @if (authService.currentUser()?.esAdmin) {
+    <a routerLink="/perfil/nuevo" class="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-2xl font-bold shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all animate-fade-in w-full sm:w-auto justify-center">
+      <i class="ti ti-plus text-lg"></i>
+      Nuevo Ejercicio
+    </a>
+    }
+  </div>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-  @for (ej of ejercicios(); track ej.id) {
+  @for (ej of ejerciciosFiltrados(); track ej.id) {
   <app-ui-card [titulo]="ej.nombre" [subtitulo]="ej.musculoPrincipal" icono="ti ti-stretching">
     <p class="text-sm text-gray-500 mb-4 line-clamp-2">{{ ej.descripcion }}</p>
 

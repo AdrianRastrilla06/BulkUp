@@ -146,9 +146,17 @@ export class WorkoutDetail implements OnInit {
 
     this.workoutService.createRelation(nuevaRelacion).subscribe({
       next: () => {
-        alert('¡Ejercicio añadido con éxito!');
         this.mostrandoBuscador.set(false);
         this.cargarRutina(this.rutina().id.toString());
+
+        this.modalConfig.set({
+          title: '¡Añadido con éxito!',
+          message: 'El ejercicio se ha incorporado a tu rutina correctamente.',
+          type: 'success',
+          icon: 'ti ti-check',
+          action: () => {}
+        });
+        this.showModal.set(true);
       },
       error: (err) => console.error('Error al añadir ejercicio', err)
     });

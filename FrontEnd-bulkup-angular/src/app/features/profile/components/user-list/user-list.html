@@ -1,9 +1,16 @@
 <div class="max-w-4xl mx-auto p-4 animate-fade-in">
-  <div class="flex items-center gap-4 mb-8">
-    <a routerLink="/perfil" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600">
-      <i class="ti ti-arrow-left text-2xl"></i>
-    </a>
-    <h2 class="text-2xl font-black text-gray-800">Gestión de Usuarios</h2>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div class="flex items-center gap-4">
+      <a routerLink="/perfil" class="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-600">
+        <i class="ti ti-arrow-left text-2xl"></i>
+      </a>
+      <h2 class="text-2xl font-black text-gray-800">Gestión de Usuarios</h2>
+    </div>
+
+    <div class="relative w-full sm:w-72">
+      <i class="ti ti-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+      <input type="text" [(ngModel)]="searchQuery" placeholder="Buscar por email o usuario..." class="w-full pl-11 pr-4 py-3 bg-white rounded-2xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-50 outline-none transition-all text-sm font-medium text-gray-700 shadow-sm">
+    </div>
   </div>
 
   <div class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
@@ -17,7 +24,7 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50">
-        @for (user of usuarios(); track user.id) {
+        @for (user of usuariosFiltrados(); track user.id) {
         <tr class="hover:bg-gray-50/50 transition-colors">
           <td class="px-6 py-4 font-bold text-gray-800">{{ user.nombreUsuario }}</td>
           <td class="px-6 py-4 text-sm text-gray-500">{{ user.email }}</td>
